@@ -18,6 +18,8 @@ camera_target: { x: 0, y: 0, z: 0 }
 
 `lock_camera: yes` stops the zoom and the rotation of the camera.
 
+`lock_pan: yes` only stops panning (two fingers, or the right mouse button). You can still turn the model and zoom. Handy on a wall tablet, where it's easy to drag the house off screen by accident.
+
 ## Views
 
 `zoom_areas` are views of the model, in the **Views** menu at the top right: the camera flies there, and back to the initial view. `hideZoomMenu: yes` shows a row of buttons instead of the menu.

@@ -10,6 +10,7 @@ const SWITCH_DEFAULTS: { [key: string]: 'yes' | 'no' } = {
   click: 'no',
   overlay: 'no',
   lock_camera: 'no',
+  lock_pan: 'no',
   show_axes: 'no',
   shadow: 'no',
   extralightmode: 'no',

@@ -39,6 +39,7 @@ See [Sky, weather and ground](/floor3d-card/features/sky/).
 | --- | --- | --- |
 | `camera_position`, `camera_target`, `camera_rotate` | from above a corner | The initial view: `{x, y, z}`. See [The camera and views](/floor3d-card/features/views/). |
 | `lock_camera` | `no` | Stops the zoom and the rotation. |
+| `lock_pan` | `no` | Stops panning only. Turning and zooming still work. |
 | `zoom_areas` | | The views of the Views menu. |
 | `hideZoomMenu` | `no` | Buttons instead of the Views menu. |
 | `hideLevelsMenu` | `no` | Hides the buttons of the levels. |

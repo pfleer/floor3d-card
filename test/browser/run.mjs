@@ -5040,6 +5040,76 @@ test(
   },
 );
 
+test('lock_pan: stops two finger panning, turning and zooming still work', { timeout: TIMEOUT }, async () => {
+  for (const locked of [false, true]) {
+    const { page, errors } = await open(house(locked ? { lock_pan: 'yes' } : {}));
+    const cdp = await page.context().newCDPSession(page);
+    const view = () =>
+      page.evaluate(() => {
+        const { _controls: controls, _camera: camera } = window.__card;
+        controls.update();
+        return {
+          target: controls.target.toArray().map(Math.round),
+          distance: camera.position.distanceTo(controls.target),
+          angle: controls.getAzimuthalAngle(),
+        };
+      });
+    // Moves each finger from its start to its end, measured from the middle of the card
+    const drag = async (from, to) => {
+      const [cx, cy] = await page.evaluate(() => {
+        const r = window.__card._renderer.domElement.getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + r.height / 2];
+      });
+      for (let i = 0; i <= 10; i++) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: i ? 'touchMove' : 'touchStart',
+          touchPoints: from.map(([x, y], id) => ({
+            x: cx + x + ((to[id][0] - x) * i) / 10,
+            y: cy + y + ((to[id][1] - y) * i) / 10,
+            id,
+          })),
+        });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+
+    const start = await view();
+    await drag(
+      [
+        [-60, -40],
+        [40, -40],
+      ],
+      [
+        [40, 40],
+        [140, 40],
+      ],
+    );
+    const panned = await view();
+    if (locked) assert.deepEqual(panned.target, start.target, 'the house stays put');
+    else assert.notDeepEqual(panned.target, start.target, 'the house moves');
+
+    await drag([[-60, 0]], [[60, 0]]);
+    const turned = await view();
+    assert.ok(Math.abs(turned.angle - panned.angle) > 0.1, 'one finger turns it');
+
+    await drag(
+      [
+        [-40, 0],
+        [40, 0],
+      ],
+      [
+        [-120, 0],
+        [120, 0],
+      ],
+    );
+    const zoomed = await view();
+    assert.ok(zoomed.distance < turned.distance * 0.9, 'pinching zooms');
+
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});
+
 test(
   'show_object_names: the name of the object under the mouse in a small box, Alt + click or its button copies it; off by default, mouse only, always on in the editor preview',
   { timeout: TIMEOUT },

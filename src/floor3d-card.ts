@@ -1793,6 +1793,10 @@ export class Floor3dCard extends LitElement {
       if (this._config.lock_camera == 'yes') {
         this._controls.enabled = false;
       }
+      // Stops the house being dragged off screen, but you can still turn it and zoom
+      if (this._config.lock_pan == 'yes') {
+        this._controls.enablePan = false;
+      }
 
       this._env.init();
       this._weatherFx.init();
