@@ -145,8 +145,9 @@ export const SECTIONS: Section[] = [
       [vector('camera_target')],
       [vector('camera_rotate')],
       [
-        row(bool('lock_camera'), bool('hideZoomMenu')),
-        row(bool('hideLevelsMenu'), bool('hideMapMenu')),
+        row(bool('lock_camera'), bool('lock_pan')),
+        row(bool('hideZoomMenu'), bool('hideLevelsMenu')),
+        row(bool('hideMapMenu')),
         num('initialLevel', { step: 1 }),
       ],
       [
